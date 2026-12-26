@@ -1,0 +1,40 @@
+name: CI - Validate MLOps Platform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint Helm Chart
+        run: helm lint ./charts/ml-inference
+      - name: Render Helm Templates
+        run: helm template ml-inference ./charts/ml-inference > /dev/null
+
+  validate-terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive ./infra
+      - name: Terraform Init & Validate (dev)
+        working-directory: infra/environments/dev
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+  validate-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ML Inference Docker Image
+        run: docker build -t ml-inference:ci ./app
