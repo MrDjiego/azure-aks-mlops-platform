@@ -1,5 +1,7 @@
 # Azure AKS MLOps Platform
 
+![CI](https://github.com/MrDjiego/azure-aks-mlops-platform/actions/workflows/ci.yml/badge.svg)
+
 Production-style MLOps inference platform built on **Kubernetes (AKS & kind)**, **Helm**, **Terraform**, **Prometheus/Grafana**, and **FastAPI**. Designed with a local-first development workflow (`$0` cost) and validated live on Azure with passwordless **ACR** integration.
 
 ## Architecture
@@ -18,14 +20,18 @@ Production-style MLOps inference platform built on **Kubernetes (AKS & kind)**, 
 
 ## Quickstart
 
+### Local (`kind`)
 ```bash
-# Local (kind)
 kind create cluster --name mlops-local
 docker build -t ml-inference:1.0.0 ./app
 kind load docker-image ml-inference:1.0.0 --name mlops-local
-helm upgrade --install ml-inference ./charts/ml-inference --namespace mlops --create-namespace --set serviceMonitor.enabled=false
+helm upgrade --install ml-inference ./charts/ml-inference \
+  --namespace mlops --create-namespace \
+  --set serviceMonitor.enabled=false
+```
 
-# Cloud (AKS + Terraform)
+### Cloud (AKS + Terraform)
+```bash
 cd infra/environments/dev
 export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
 terraform init && terraform apply
